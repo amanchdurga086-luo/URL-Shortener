@@ -92,15 +92,24 @@ class UrlShortenerControllerTest {
 
 	@Test
 	void returnsNotFoundForMissingOrExpiredShortUrls() throws Exception {
-		when(urlShortenerService.resolveShortCode("missing")).thenReturn(Optional.empty());
-		when(urlShortenerService.resolveShortCode("expired"))
-				.thenReturn(Optional.of(new ShortUrl("expired", "https://example.com/expired", Instant.now().minusSeconds(1))));
+		when(urlShortenerService.resolveShortCode("mis123")).thenReturn(Optional.empty());
+		when(urlShortenerService.resolveShortCode("exp123"))
+				.thenReturn(Optional.of(new ShortUrl("exp123", "https://example.com/expired", Instant.now().minusSeconds(1))));
 
-		mockMvc.perform(get("/missing"))
+		mockMvc.perform(get("/mis123").accept(MediaType.APPLICATION_JSON))
 				.andExpect(status().isNotFound())
 				.andExpect(jsonPath("$.status").value(404));
-		mockMvc.perform(get("/expired"))
+		mockMvc.perform(get("/exp123").accept(MediaType.APPLICATION_JSON))
 				.andExpect(status().isNotFound())
 				.andExpect(jsonPath("$.status").value(404));
+	}
+
+	@Test
+	void rendersThe404PageForBrowserRequests() throws Exception {
+		when(urlShortenerService.resolveShortCode("mis123")).thenReturn(Optional.empty());
+
+		mockMvc.perform(get("/mis123").accept(MediaType.TEXT_HTML))
+				.andExpect(status().isNotFound())
+				.andExpect(forwardedUrl("/404.html"));
 	}
 }

@@ -1,15 +1,18 @@
 package com.aman.URLShorten.exception;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.servlet.ModelAndView;
 
 import com.aman.URLShorten.dto.ApiErrorResponse;
 
-@RestControllerAdvice
+@ControllerAdvice
 public class ApiExceptionHandler {
 
 	@ExceptionHandler(MethodArgumentNotValidException.class)
@@ -29,7 +32,13 @@ public class ApiExceptionHandler {
 	}
 
 	@ExceptionHandler(ShortUrlNotFoundException.class)
-	public ResponseEntity<ApiErrorResponse> handleShortUrlNotFound(ShortUrlNotFoundException exception) {
+	public Object handleShortUrlNotFound(ShortUrlNotFoundException exception, HttpServletRequest request) {
+		if (acceptsHtml(request)) {
+			ModelAndView notFoundPage = new ModelAndView("forward:/404.html");
+			notFoundPage.setStatus(HttpStatus.NOT_FOUND);
+			return notFoundPage;
+		}
+
 		return errorResponse(HttpStatus.NOT_FOUND, exception.getMessage());
 	}
 
@@ -41,5 +50,10 @@ public class ApiExceptionHandler {
 	private ResponseEntity<ApiErrorResponse> errorResponse(HttpStatus status, String message) {
 		ApiErrorResponse response = new ApiErrorResponse(status.value(), status.getReasonPhrase(), message);
 		return ResponseEntity.status(status).body(response);
+	}
+
+	private boolean acceptsHtml(HttpServletRequest request) {
+		String acceptHeader = request.getHeader("Accept");
+		return acceptHeader != null && acceptHeader.contains("text/html");
 	}
 }

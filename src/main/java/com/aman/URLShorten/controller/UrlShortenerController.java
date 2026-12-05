@@ -55,7 +55,7 @@ public class UrlShortenerController {
 		return ResponseEntity.ok(response);
 	}
 
-	@GetMapping("/{shortCode}")
+	@GetMapping("/{shortCode:[a-zA-Z0-9]{6}}")
 	public ResponseEntity<Void> redirectToOriginalUrl(@PathVariable String shortCode) {
 		ShortUrl shortUrl = urlShortenerService.resolveShortCode(shortCode)
 				.filter(this::isActive)
