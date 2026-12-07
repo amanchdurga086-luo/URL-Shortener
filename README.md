@@ -106,7 +106,7 @@ The service persists URL mappings in the `short_urls` table.
 
 ## Configuration and running locally
 
-The application listens on port `8081`. Database settings are loaded from environment variables or an optional `.env` file:
+The application listens on port `8081`. Database settings are loaded from `.env` file:
 
 ```properties
 DB_URL=jdbc:mysql://<host>:<port>/<database>
