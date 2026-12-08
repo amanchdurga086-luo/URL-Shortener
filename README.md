@@ -6,9 +6,9 @@ The **URL Shortener Service** is a web-based utility application designed to tra
 
 The system follows a clean, layered backend architecture backed by a relational database for persistent storage and a lightweight web interface for immediate user interaction.
 
-## Screenshot
+## Demo
 
-![App Screenshot](docs/screenshots/image1.png)
+![App Screenshot](docs/screenshots/demo.gif)
 
 ## Problem Statement
 
